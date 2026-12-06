@@ -1,0 +1,31 @@
+name: Publish FlowWords preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - flowwords-preview.zip
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack verified static build
+        run: |
+          unzip -q flowwords-preview.zip -d site
+          test -f site/index.html
+          test -f site/manifest.webmanifest
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
